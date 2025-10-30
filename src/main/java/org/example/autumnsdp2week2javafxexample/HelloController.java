@@ -4,6 +4,7 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
 
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -15,12 +16,22 @@ public class HelloController {
     @FXML private Label welcomeText;
     @FXML private Label timeLabel;
 
-    @FXML private Button button1;
-    @FXML private Button button2;
-    @FXML private Button button3;
-    @FXML private Button button4;
+    @FXML private Label weightText;
+    @FXML private TextField weightValue;
+    @FXML private Label heightText;
+    @FXML private TextField heightValue;
+    @FXML private Button calculateButton;
+    @FXML private Label bmiResult;
+
+
+    @FXML private Button englishLanguageButton;
+    @FXML private Button finnishLanguageButton;
+    @FXML private Button swedishLanguageButton;
+    @FXML private Button frenchLanguageButton;
+    @FXML private Button vietnameseLanguageButton;
 
     private ResourceBundle re;
+    private double bmi;
 
     @FXML
     public void initialize() {
@@ -31,11 +42,19 @@ public class HelloController {
     private void setLanguage(String language, String country) {
         Locale locale = new Locale(language, country);
         re = ResourceBundle.getBundle("LanguagesBundle", locale);
-        button1.setText(re.getString("button1.text"));
-        button2.setText(re.getString("button2.text"));
-        button3.setText(re.getString("button3.text"));
-        button4.setText(re.getString("button4.text"));
+        englishLanguageButton.setText(re.getString("englishButton.text"));
+        finnishLanguageButton.setText(re.getString("finnishButton.text"));
+        swedishLanguageButton.setText(re.getString("swedishButton.text"));
+        frenchLanguageButton.setText(re.getString("frenchButton.text"));
+        vietnameseLanguageButton.setText(re.getString("vietnameseButton.text"));
         welcomeText.setText(re.getString("label.text"));
+        calculateButton.setText(re.getString("calculateButton.text"));
+        weightText.setText(re.getString("weightText.text"));
+        heightText.setText(re.getString("heightText.text"));
+        if (!bmiResult.getText().isEmpty()) {
+            bmiResult.setText(re.getString("bmiResult.text") + " " + String.format("%.2f", bmi));
+        }
+
 
         updateTime(language, country);
     }
@@ -52,6 +71,25 @@ public class HelloController {
     public void onSwedishClick(ActionEvent event) {
         setLanguage("sv", "SE");
     }
+    public void onVietnameseClick(ActionEvent event) {
+        setLanguage("vi", "VN");
+    }
+
+    public void calculateBMI() {
+        try {
+            double weight = Double.parseDouble(weightValue.getText());
+            double height = Double.parseDouble(heightValue.getText());
+            height = height / 100;
+            bmi = weight / (height * height);
+            //bmiResult.setText(String.format("%.2f", bmi));
+            bmiResult.setText(re.getString("bmiResult.text") + " " + String.format("%.2f", bmi));
+        }
+        catch (NumberFormatException e) {
+            bmiResult.setText(re.getString("errorText.text"));
+        }
+
+    }
+
     private void updateTime(String language, String country) {
         String zoneID;
 
@@ -68,6 +106,9 @@ public class HelloController {
             case "SE":
                 zoneID = "Europe/Stockholm";
                 break;
+            case "VN":
+                zoneID = "Asia/Ho_Chi_Minh";
+                break;
             default:
                 zoneID = "UTC";
         }
@@ -75,7 +116,6 @@ public class HelloController {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm:ss - zzzz", Locale.ENGLISH);
         //timeLabel.setText("Current time in " + zoneID + ": " + zonedDateTime.format(formatter));
         timeLabel.setText(zoneID + " " + zonedDateTime.format(formatter));
-
     }
 
 
