@@ -6,10 +6,12 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 
+import java.text.DecimalFormat;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
+import java.util.Map;
 import java.util.ResourceBundle;
 
 public class HelloController {
@@ -29,19 +31,20 @@ public class HelloController {
     @FXML private Button swedishLanguageButton;
     @FXML private Button frenchLanguageButton;
     @FXML private Button vietnameseLanguageButton;
-
     private ResourceBundle re;
     private double bmi;
 
+    private Map<String, String> localizedStrings;
+
     @FXML
     public void initialize() {
-        setLanguage("en", "UK");
-
+        setLanguage(new Locale("en", "UK"));
     }
 
-    private void setLanguage(String language, String country) {
-        Locale locale = new Locale(language, country);
-        re = ResourceBundle.getBundle("LanguagesBundle", locale);
+    private void setLanguage(Locale locale) {
+        bmiResult.setText("");
+        localizedStrings = LocalisationService.getLocalizedStrings(locale);
+        /*
         englishLanguageButton.setText(re.getString("englishButton.text"));
         finnishLanguageButton.setText(re.getString("finnishButton.text"));
         swedishLanguageButton.setText(re.getString("swedishButton.text"));
@@ -49,30 +52,26 @@ public class HelloController {
         vietnameseLanguageButton.setText(re.getString("vietnameseButton.text"));
         welcomeText.setText(re.getString("label.text"));
         calculateButton.setText(re.getString("calculateButton.text"));
-        weightText.setText(re.getString("weightText.text"));
-        heightText.setText(re.getString("heightText.text"));
-        if (!bmiResult.getText().isEmpty()) {
-            bmiResult.setText(re.getString("bmiResult.text") + " " + String.format("%.2f", bmi));
-        }
 
+         */
+        weightText.setText(localizedStrings.getOrDefault("weight", "Weight"));
+        heightText.setText(localizedStrings.getOrDefault("height", "Height"));
 
-        updateTime(language, country);
+        //updateTime(language, country);
     }
 
     public void onEnglishClick(ActionEvent event) {
-        setLanguage("en", "UK");
+        setLanguage(new Locale("en", "UK"));
     }
     public void onFinnishClick(ActionEvent event) {
-        setLanguage("fi", "FI");
+        setLanguage(new Locale("fi", "FI"));
     }
     public void onFrenchClick(ActionEvent event) {
-        setLanguage("fr", "FR");
+        setLanguage(new Locale("fr", "FR"));
     }
-    public void onSwedishClick(ActionEvent event) {
-        setLanguage("sv", "SE");
-    }
+    public void onUrduClick(ActionEvent event) {setLanguage(new Locale("ur", "PK"));}
     public void onVietnameseClick(ActionEvent event) {
-        setLanguage("vi", "VN");
+        setLanguage(new Locale("vi", "VN"));
     }
 
     public void calculateBMI() {
@@ -81,16 +80,21 @@ public class HelloController {
             double height = Double.parseDouble(heightValue.getText());
             height = height / 100;
             bmi = weight / (height * height);
-            //bmiResult.setText(String.format("%.2f", bmi));
-            bmiResult.setText(re.getString("bmiResult.text") + " " + String.format("%.2f", bmi));
+            DecimalFormat df = new DecimalFormat("#0.00");
+            bmiResult.setText(localizedStrings.getOrDefault("result", "Your BMI is") + " " + df.format(bmi));
+
+            // Save to database
+            String language = Locale.getDefault().getLanguage(); // or store current locale
+            BMIResultService.saveResult(weight, height, bmi, language);
         }
         catch (NumberFormatException e) {
-            bmiResult.setText(re.getString("errorText.text"));
+            bmiResult.setText(localizedStrings.getOrDefault("invalid", "Invalid input"));
         }
 
     }
 
-    private void updateTime(String language, String country) {
+    /*
+    private void updateTime(Locale locale) {
         String zoneID;
 
         switch (country) {
@@ -116,7 +120,7 @@ public class HelloController {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm:ss - zzzz", Locale.ENGLISH);
         //timeLabel.setText("Current time in " + zoneID + ": " + zonedDateTime.format(formatter));
         timeLabel.setText(zoneID + " " + zonedDateTime.format(formatter));
-    }
+    }*/
 
 
 
